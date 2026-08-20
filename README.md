@@ -99,17 +99,7 @@ python3 scripts/rename_novel.py --doc ./book.epub --out ./work/renamed.txt --aut
 | `--cp <旧>:<新>` | CP / 情侣名 |
 | `--keep <旧姓>…` | 需要保留的同姓 token（无关的 NPC） |
 
-## 文件结构
 
-| 路径 | 作用 |
-|---|---|
-| `SKILL.md` | 技能入口（触发规则 + 精简流程） |
-| `scripts/download_book.sh` | 单次命令下载 EPUB（Web API 自动化） |
-| `scripts/extract_epub.py` | 解包 + 按 OPF spine 抽取正文（含标题） |
-| `scripts/discover_names.py` | 扫描并分类每个「旧姓+后缀」token |
-| `scripts/rename_novel.py` | 参数化改名引擎（`--auto` / `--config` / `--doc`） |
-| `references/api_reference.md` | 详细的 Web API + 二进制获取 + 排错 |
-| `references/rename_guide.md` | mapping.json 字段、内建词表、边缘写法、模板 |
 
 ## 注意事项
 
