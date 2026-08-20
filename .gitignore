@@ -1,0 +1,13 @@
+# Python
+__pycache__/
+*.pyc
+
+# runtime-fetched binary cache (downloaded at runtime, do NOT commit)
+scripts/bin/
+
+# downloaded artifacts (user data, never commit)
+*.epub
+work/
+data/
+server.log
+*.zip
