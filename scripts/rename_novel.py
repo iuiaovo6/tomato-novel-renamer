@@ -11,6 +11,10 @@ Usage:
   python3 rename_novel.py --text full_text.txt --out renamed.txt \
       --gong-old <旧全名甲> --gong-new <新全名甲> --shou-old <旧全名乙> --shou-new <新全名乙> \
       --auto [--nick <旧昵称甲>:<新昵称甲> <旧昵称乙>:<新昵称乙>] [--cp <旧CP>:<新CP>] [--keep <旧姓甲>教官 <旧姓甲>队]
+  # skip download: pass an uploaded document (.txt/.md used directly, .epub extracted)
+  python3 rename_novel.py --doc <book.txt|book.epub> --out renamed.txt --auto \
+      --gong-old <旧全名甲> --gong-new <新全名甲> --shou-old <旧全名乙> --shou-new <新全名乙> \
+      [--nick <旧昵称甲>:<新昵称甲>] [--cp <旧CP>:<新CP>] [--keep <旧姓甲>教官]
 
 mapping.json schema (angle-bracket tokens are placeholders, not literals):
 {
@@ -23,7 +27,7 @@ mapping.json schema (angle-bracket tokens are placeholders, not literals):
   "keep": ["<旧姓甲>教官","<旧姓甲>队"]
 }
 """
-import sys, os, re, json, argparse
+import sys, os, re, json, argparse, subprocess, tempfile
 
 RELATIVE = set("父 母 哥 弟 姐 妹 叔 伯 舅 姨 姑 爷 奶 公 婆 子 女 孙 侄 甥 夫 妻 婿 媳 兄 嫂 大爷 大娘 老太爷 老太太 小叔 大伯 舅妈 姨妈 姑父 爷爷 奶奶 外公 外婆 老爷 夫人 阿姨 太太 公主 小公主 少爷 小少爷 大少爷 名少爷 家 两家 老".split())
 HONORIFIC = set("总 总裁 董事长 董 局 局长 厅 厅长 书记 会长 主席 教授 老师 同学 老板 董事 少 名少 姓 狗逼 个屁股 导 导演".split())
@@ -105,9 +109,34 @@ def build_auto_reps(text, gong, shou, nickpairs, cppairs, keep):
     return reps
 
 
+def resolve_text(a):
+    """Resolve the novel text source.
+
+    --doc .txt/.md -> used directly; --doc .epub -> extracted to a temp file via
+    extract_epub.py (so the upload can be renamed without any download step);
+    otherwise --text is required.
+    """
+    if a.doc:
+        doc = a.doc
+        if doc.lower().endswith(".epub"):
+            tmp = tempfile.NamedTemporaryFile(delete=False, suffix=".txt", prefix="tnd_doc_")
+            tmp.close()
+            script_dir = os.path.dirname(os.path.abspath(__file__))
+            extract = os.path.join(script_dir, "extract_epub.py")
+            subprocess.run([sys.executable, extract, doc, tmp.name], check=True)
+            return tmp.name
+        return doc
+    if a.text:
+        return a.text
+    print("ERROR: provide --doc <file> or --text <file>", file=sys.stderr)
+    sys.exit(2)
+
+
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--text", required=True)
+    ap.add_argument("--text", required=False, help="plain-text novel file (txt/md)")
+    ap.add_argument("--doc", required=False,
+                    help="uploaded document to rename directly: .txt/.md or .epub (skips download)")
     ap.add_argument("--config")
     ap.add_argument("--out", required=True)
     ap.add_argument("--auto", action="store_true")
@@ -121,7 +150,13 @@ def main():
     ap.add_argument("--keep", nargs="*", default=[], help="surname-tokens to keep")
     a = ap.parse_args()
 
-    text = open(a.text, encoding="utf-8").read()
+    text_path = resolve_text(a)
+    text = open(text_path, encoding="utf-8").read()
+    if a.doc and a.doc.lower().endswith(".epub"):
+        try:
+            os.unlink(text_path)
+        except OSError:
+            pass
 
     if a.auto:
         gong = (a.gong_old, a.gong_new) if a.gong_old else None

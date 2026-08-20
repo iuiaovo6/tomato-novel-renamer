@@ -33,6 +33,20 @@ JSON（字段见第 2 节），然后：
 python3 scripts/rename_novel.py --text full_text.txt --config mapping.json --out renamed.txt
 ```
 
+### 直接对文档改名（跳过下载）
+如果手里已经有小说文件、不想再下载，把 `--text` 换成 `--doc` 即可，下载步骤整段省掉：
+- `.txt` / `.md`：直接当作正文改名。
+- `.epub`：引擎内部自动调用 `extract_epub.py` 解包并按章节顺序抽成文本，再改名（临时
+  文本用完后自动删除）。
+
+```
+python3 scripts/rename_novel.py --doc <book.txt|book.epub> --out renamed.txt --auto \
+    --gong-old <旧全名甲> --gong-new <新全名甲> \
+    --shou-old <旧全名乙> --shou-new <新全名乙> \
+    --nick <旧昵称甲>:<新昵称甲> --cp <旧CP>:<新CP> --keep <旧姓甲>教官
+```
+其余参数与上面两种模式完全一致。
+
 ---
 
 ## 2. `mapping.json` 字段
@@ -140,7 +154,7 @@ grep -o '<新全名甲>\|<新全名乙>' renamed.txt | sort | uniq -c
 ---
 
 ## 7. 适配任意新小说
-1. 下载 + 抽取（见 `SKILL.md` 第 2–3 步）。
+1. 下载 + 抽取（见 `SKILL.md` 第 2–3 步）；若直接拿到文档，用 `--doc` 跳过下载（见第 1 节）。
 2. 跑 `discover_names.py` → 看 `uncertain` 列表；问用户哪些要改。
 3. 写 `mapping.json`：全名（gong/shou）、昵称、确认过的家属（具名）、`surname_tokens`
    处理仅后缀形式、`cp`（如有）、`keep` 处理 NPC。

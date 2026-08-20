@@ -4,7 +4,7 @@
 
 它是**通用**的——随便给一本番茄小说链接，再提供两位主角的旧名/新名即可，不绑定任何特定书目。
 
-给它「链接 + 两位主角的旧/新名」，它会：
+给它「链接 + 两位主角的旧/新名」，**或者直接发一份已经下好的小说文档（.txt / .epub）**，它会：
 
 1. 通过 Tomato-Novel-Downloader 的 Web API 把书下载成 EPUB。
 2. 抽取纯文本，保持正确的章节顺序（保留章节标题）。
@@ -64,11 +64,36 @@ python3 scripts/rename_novel.py --text ./work/full_text.txt --out ./work/renamed
 `mapping.json` 并用 `--config mapping.json` 运行。字段说明与内建词表见
 `references/rename_guide.md`。
 
+## 直接发文档（跳过下载）
+
+如果你手里已经有一份小说文件，不想再走下载步骤，直接把文件发给我即可。支持：
+
+- `.txt` / `.md`：直接当作正文改名。
+- `.epub`：脚本会自动解包、按章节顺序抽成文本再改名（无需手动先转 txt）。
+
+命令上就是跳过「下载」那一步，把文件用 `--doc` 交给改名引擎：
+
+```bash
+# .txt / .md：直接改名
+python3 scripts/rename_novel.py --doc ./book.txt --out ./work/renamed.txt --auto \
+    --gong-old <旧全名> --gong-new <新全名> \
+    --shou-old <旧全名> --shou-new <新全名> \
+    --nick <旧昵称>:<新昵称> --cp <旧CP>:<新CP> --keep <旧姓>教官 <旧姓>队
+
+# .epub：自动抽取后改名（一步到位）
+python3 scripts/rename_novel.py --doc ./book.epub --out ./work/renamed.txt --auto \
+    --gong-old <旧全名> --gong-new <新全名> \
+    --shou-old <旧全名> --shou-new <新全名>
+```
+
+其余（发现名字、完全控制 mapping.json、校验）与「手动」一节完全一致——只是省掉了最前面的下载。
+
 ## 输入项说明
 
 | 输入 | 含义 |
 |---|---|
 | `<book_id>` | 番茄小说链接末尾的数字 |
+| `--doc <文件>` | 直接发来的小说文档（.txt / .md / .epub），跳过下载直接改名 |
 | `<旧全名>` / `<新全名>` | 攻（gong）与受（shou）的全名，旧 → 新 |
 | `--nick <旧>:<新>` | 给定名的昵称（例如角色的绰号） |
 | `--cp <旧>:<新>` | CP / 情侣名 |
@@ -82,7 +107,7 @@ python3 scripts/rename_novel.py --text ./work/full_text.txt --out ./work/renamed
 | `scripts/download_book.sh` | 单次命令下载 EPUB（Web API 自动化） |
 | `scripts/extract_epub.py` | 解包 + 按 OPF spine 抽取正文（含标题） |
 | `scripts/discover_names.py` | 扫描并分类每个「旧姓+后缀」token |
-| `scripts/rename_novel.py` | 参数化改名引擎（`--auto` / `--config`） |
+| `scripts/rename_novel.py` | 参数化改名引擎（`--auto` / `--config` / `--doc`） |
 | `references/api_reference.md` | 详细的 Web API + 二进制获取 + 排错 |
 | `references/rename_guide.md` | mapping.json 字段、内建词表、边缘写法、模板 |
 
